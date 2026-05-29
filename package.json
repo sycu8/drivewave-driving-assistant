@@ -1,0 +1,31 @@
+{
+  "name": "drivewave",
+  "private": true,
+  "version": "0.1.0",
+  "description": "DriveWave — AI personal radio for Vietnamese drivers",
+  "workspaces": [
+    "worker",
+    "web",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev -w worker\" \"npm run dev -w web\"",
+    "dev:api": "npm run dev -w worker",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w packages/shared && npm run build -w worker && npm run build -w web",
+    "test": "npm run test -w worker",
+    "typecheck": "npm run typecheck -w worker && npm run typecheck -w web",
+    "db:migrate": "npm run db:migrate -w worker",
+    "db:seed": "npm run db:seed -w worker",
+    "cf:provision": "node scripts/cloudflare/provision.mjs",
+    "cf:sync": "node scripts/cloudflare/sync-wrangler.mjs",
+    "deploy:production": "node scripts/cloudflare/deploy.mjs",
+    "deploy": "npm run deploy:production"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
