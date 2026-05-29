@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --color-brand: #38bdf8;
+  --color-brand-dark: #0ea5e9;
+  --color-surface: #111827;
+  --color-surface-2: #1f2937;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.driver-safe-btn {
+  min-height: 3.5rem;
+  min-width: 3.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
