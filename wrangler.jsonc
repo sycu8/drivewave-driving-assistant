@@ -1,0 +1,108 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "drivewave",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2025-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "MOCK_WEATHER_TRAFFIC": "true"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "drivewave-db",
+      "database_id": "727429c1-ac77-4cd8-9e2f-d8a2add40f32",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CONFIG_KV",
+      "id": "642e31075a87484eb8c5f8a24d4681bb"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "AUDIO_BUCKET",
+      "bucket_name": "drivewave-audio"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "CONTENT_QUEUE",
+        "queue": "drivewave-content-processing"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "drivewave-content-processing",
+        "max_batch_size": 5,
+        "max_batch_timeout": 30
+      }
+    ]
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "env": {
+    "dev": {
+      "vars": {
+        "ENVIRONMENT": "local",
+        "MOCK_WEATHER_TRAFFIC": "true"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "drivewave-db",
+          "database_id": "local-drivewave-db",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "CONFIG_KV",
+          "id": "local-config-kv"
+        }
+      ]
+    },
+    "staging": {
+      "name": "drivewave-staging",
+      "vars": {
+        "ENVIRONMENT": "staging",
+        "MOCK_WEATHER_TRAFFIC": "true"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "drivewave-db-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "kv_namespaces": [
+        {
+          "binding": "CONFIG_KV",
+          "id": "REPLACE_WITH_STAGING_KV_ID"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "AUDIO_BUCKET",
+          "bucket_name": "drivewave-audio-staging"
+        }
+      ]
+    }
+  }
+}
