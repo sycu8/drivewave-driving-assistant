@@ -13,7 +13,10 @@
   },
   "vars": {
     "ENVIRONMENT": "production",
-    "MOCK_WEATHER_TRAFFIC": "true"
+    "MOCK_WEATHER_TRAFFIC": "true",
+    "DEMO_PREMIUM_UPGRADE": "false",
+    "CF_ACCOUNT_ID": "4c15704ef706b9c8954cd6f9feb678d8",
+    "AI_GATEWAY_ID": ""
   },
   "d1_databases": [
     {
@@ -60,7 +63,9 @@
     "dev": {
       "vars": {
         "ENVIRONMENT": "local",
-        "MOCK_WEATHER_TRAFFIC": "true"
+        "MOCK_WEATHER_TRAFFIC": "true",
+        "DEMO_PREMIUM_UPGRADE": "true",
+        "ALLOWED_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8787"
       },
       "d1_databases": [
         {
@@ -81,7 +86,8 @@
       "name": "drivewave-staging",
       "vars": {
         "ENVIRONMENT": "staging",
-        "MOCK_WEATHER_TRAFFIC": "true"
+        "MOCK_WEATHER_TRAFFIC": "true",
+        "DEMO_PREMIUM_UPGRADE": "true"
       },
       "d1_databases": [
         {

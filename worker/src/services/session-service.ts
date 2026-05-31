@@ -8,6 +8,11 @@ export async function startSession(
   userId: string,
   input: { city?: string; routeLabel?: string; mood: Mood; durationMinutes: number }
 ): Promise<DriveSession> {
+  const active = await getActiveSession(env, userId);
+  if (active) {
+    await endSession(env, active.id, userId);
+  }
+
   const id = createId('session');
   await env.DB.prepare(
     `INSERT INTO drive_sessions (id, user_id, city, route_label, mood, duration_minutes)

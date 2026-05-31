@@ -1,52 +1,70 @@
-import { AppShell, BigButton, Card } from '../components/Layout';
+import { AppShell, BigButton, Card, SectionTitle } from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api/client';
+import { useState } from 'react';
 
 export function PremiumPage() {
   const { profile, entitlements, refresh } = useAuth();
   const isPremium = profile?.premiumStatus === 'premium';
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  async function togglePlan() {
-    await api('/api/me/profile', {
-      method: 'PUT',
-      body: JSON.stringify({ premiumStatus: isPremium ? 'free' : 'premium' }),
-    });
-    await refresh();
+  async function upgrade() {
+    setLoading(true);
+    setError('');
+    try {
+      await api('/api/subscription/upgrade', { method: 'POST' });
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể nâng cấp Premium.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function downgrade() {
+    setLoading(true);
+    setError('');
+    try {
+      await api('/api/subscription/downgrade', { method: 'POST' });
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không thể thay đổi gói.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <AppShell title="Gói nghe">
-      <div className="space-y-4">
-        <Card>
-          <h2 className="text-xl font-bold">Free</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-300">
-            <li>Radio cá nhân hoá cơ bản</li>
-            <li>Có thể có slot tài trợ mẫu (MVP)</li>
-            <li>Tối đa {entitlements?.maxSessionMinutes ?? 45} phút / phiên</li>
+    <AppShell title="Gói nghe" subtitle="Chọn gói phù hợp với bạn">
+      <div className="space-y-3">
+        <Card className={!isPremium ? 'ring-1 ring-cyan-500/30' : ''}>
+          <SectionTitle>Free</SectionTitle>
+          <ul className="mt-2 space-y-2 text-sm text-slate-400">
+            <li>• Radio cá nhân hoá cơ bản</li>
+            <li>• Có thể có nội dung tài trợ (gắn nhãn rõ ràng)</li>
+            <li>• Tối đa {entitlements?.maxSessionMinutes ?? 60} phút / phiên</li>
           </ul>
         </Card>
-        <Card className="border-sky-700/50">
-          <h2 className="text-xl font-bold text-sky-300">Premium</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-slate-300">
-            <li>Không quảng cáo / slot tài trợ</li>
-            <li>Phiên nghe dài hơn (tới 120 phút)</li>
-            <li>Ưu tiên nội dung mới (sắp có)</li>
+
+        <Card glow className={isPremium ? 'ring-1 ring-cyan-500/40' : ''}>
+          <SectionTitle>Premium</SectionTitle>
+          <ul className="mt-2 space-y-2 text-sm text-slate-300">
+            <li>✓ Không quảng cáo / slot tài trợ</li>
+            <li>✓ Phiên nghe tới 120 phút</li>
+            <li>✓ Ưu tiên nội dung mới (sắp có)</li>
           </ul>
-          <p className="mt-4 text-xs text-amber-400">
-            TODO: tích hợp thanh toán (MoMo, VNPay, App Store) — nút dưới chỉ mô phỏng MVP.
-          </p>
+          <p className="mt-3 text-xs text-slate-500">99.000đ/tháng — thanh toán MoMo/VNPay sắp ra mắt.</p>
         </Card>
 
         <Card>
           <p className="text-sm text-slate-400">
-            Trạng thái hiện tại: <strong className="text-white">{profile?.premiumStatus ?? 'free'}</strong>
+            Trạng thái: <strong className="text-white capitalize">{profile?.premiumStatus ?? 'free'}</strong>
           </p>
-          <p className="mt-2 text-xs text-slate-500">
-            Nội dung tài trợ luôn được gắn nhãn rõ ràng. DriveWave không hiển thị đối tác giả trong MVP.
-          </p>
+          {error && <p className="mt-2 rounded-lg bg-rose-950/40 px-3 py-2 text-sm text-rose-300">{error}</p>}
           <div className="mt-4">
-            <BigButton onClick={togglePlan}>
-              {isPremium ? 'Chuyển về Free (demo)' : 'Nâng cấp Premium (demo)'}
+            <BigButton disabled={loading} onClick={isPremium ? downgrade : upgrade}>
+              {loading ? 'Đang xử lý...' : isPremium ? 'Chuyển về Free (demo)' : 'Nâng cấp Premium (demo)'}
             </BigButton>
           </div>
         </Card>

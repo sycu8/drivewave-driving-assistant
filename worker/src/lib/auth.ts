@@ -1,11 +1,18 @@
 import type { Context } from 'hono';
 import type { Env } from '../env';
+import type { User, UserRole } from '@drivewave/shared';
 import { hashToken } from './crypto';
 import { mapUser } from './mappers';
-import type { User } from '@drivewave/shared';
 
 const SESSION_COOKIE = 'dw_session';
 const SESSION_DAYS = 14;
+const MAX_SESSIONS_PER_USER = 5;
+
+const ADMIN_ROLES: UserRole[] = ['admin', 'content_admin', 'super_admin'];
+
+export function isAdminRole(role: UserRole): boolean {
+  return ADMIN_ROLES.includes(role);
+}
 
 export function getSessionToken(c: Context): string | null {
   const auth = c.req.header('Authorization');
@@ -37,13 +44,20 @@ export async function requireUser(c: Context<{ Bindings: Env }>): Promise<User> 
 
 export async function requireAdmin(c: Context<{ Bindings: Env }>): Promise<User> {
   const user = await requireUser(c);
-  if (user.role !== 'admin') throw new Error('FORBIDDEN');
+  if (!isAdminRole(user.role)) throw new Error('FORBIDDEN');
   return user;
 }
 
-export function setSessionCookie(token: string): string {
+export async function requireSuperAdmin(c: Context<{ Bindings: Env }>): Promise<User> {
+  const user = await requireUser(c);
+  if (user.role !== 'super_admin' && user.role !== 'admin') throw new Error('FORBIDDEN');
+  return user;
+}
+
+export function setSessionCookie(token: string, secure = true): string {
   const maxAge = SESSION_DAYS * 24 * 60 * 60;
-  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}`;
+  const secureFlag = secure ? '; Secure' : '';
+  return `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secureFlag}`;
 }
 
 export function clearSessionCookie(): string {
@@ -55,3 +69,21 @@ export function sessionExpiry(): string {
   d.setDate(d.getDate() + SESSION_DAYS);
   return d.toISOString();
 }
+
+export async function pruneOldSessions(env: Env, userId: string): Promise<void> {
+  const { results } = await env.DB.prepare(
+    `SELECT id FROM sessions WHERE user_id = ? ORDER BY created_at DESC`
+  )
+    .bind(userId)
+    .all<{ id: string }>();
+
+  const sessions = results ?? [];
+  if (sessions.length <= MAX_SESSIONS_PER_USER) return;
+
+  const toDelete = sessions.slice(MAX_SESSIONS_PER_USER).map((s) => s.id);
+  for (const id of toDelete) {
+    await env.DB.prepare(`DELETE FROM sessions WHERE id = ?`).bind(id).run();
+  }
+}
+
+export { MAX_SESSIONS_PER_USER };

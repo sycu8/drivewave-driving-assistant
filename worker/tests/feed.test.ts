@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rankContentForUser } from '../src/ai/adapter';
+import { rotateContentPool } from '../src/feed/engine';
 import type { ContentItem, UserProfile } from '@drivewave/shared';
 
 const profile: UserProfile = {
@@ -92,5 +93,12 @@ describe('rankContentForUser', () => {
       new Set(['a'])
     );
     expect(ranked.find((i) => i.id === 'a')).toBeUndefined();
+  });
+});
+
+describe('rotateContentPool (engine)', () => {
+  it('returns same pool when only one item', () => {
+    const single = [items[0]];
+    expect(rotateContentPool(single, 3)).toHaveLength(1);
   });
 });

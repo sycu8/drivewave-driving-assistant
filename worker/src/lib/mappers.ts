@@ -27,7 +27,7 @@ export function mapProfile(row: Record<string, unknown>): UserProfile {
     userId: String(row.user_id),
     driverType: (row.driver_type as UserProfile['driverType']) ?? null,
     city: row.city ? String(row.city) : null,
-    preferredLanguage: String(row.preferred_language ?? 'vi'),
+    preferredLanguage: (row.preferred_language === 'en' ? 'en' : 'vi') as import('@drivewave/shared').PreferredLanguage,
     defaultDriveDurationMinutes: Number(row.default_drive_duration_minutes ?? 30),
     premiumStatus: (row.premium_status as PremiumStatus) ?? 'free',
     onboardingCompleted: Boolean(row.onboarding_completed),

@@ -1,8 +1,10 @@
-import type { DriverType, Entitlements, PremiumStatus, TopicPreference, User, UserProfile } from '@drivewave/shared';
+import type { DriverType, PremiumStatus, TopicPreference, User, UserProfile } from '@drivewave/shared';
 import type { Env } from '../env';
 import { hashPassword } from '../lib/crypto';
+import { AppError } from '../lib/errors';
 import { createId } from '../lib/id';
 import { mapProfile, mapUser } from '../lib/mappers';
+import { getEntitlementsFromDb } from './subscription-service';
 
 export async function createUser(
   env: Env,
@@ -79,8 +81,7 @@ export async function updateProfile(
     values.push(input.defaultDriveDurationMinutes);
   }
   if (input.premiumStatus !== undefined) {
-    fields.push('premium_status = ?');
-    values.push(input.premiumStatus);
+    throw new AppError(403, 'Không thể tự thay đổi gói Premium. Dùng /api/subscription/upgrade.', 'PREMIUM_LOCKED');
   }
   if (input.onboardingCompleted !== undefined) {
     fields.push('onboarding_completed = ?');
@@ -127,12 +128,15 @@ export async function getTopicPreferences(env: Env, userId: string): Promise<Top
   }));
 }
 
-export function getEntitlements(profile: UserProfile): Entitlements {
+export async function getEntitlements(profile: UserProfile, env?: Env, userId?: string) {
+  if (env && userId) {
+    return getEntitlementsFromDb(env, userId, profile.premiumStatus);
+  }
   const isPremium = profile.premiumStatus === 'premium';
   return {
     premiumStatus: profile.premiumStatus,
     adsEnabled: !isPremium,
-    maxSessionMinutes: isPremium ? 120 : 45,
+    maxSessionMinutes: isPremium ? 120 : 60,
     sponsoredSlotsAllowed: !isPremium,
   };
 }

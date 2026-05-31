@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
+import { LoadingScreen } from './components/Layout';
 import { AuthPage } from './pages/AuthPage';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { DriveSetupPage } from './pages/DriveSetupPage';
@@ -8,16 +9,11 @@ import { HistoryPage } from './pages/HistoryPage';
 import { PremiumPage } from './pages/PremiumPage';
 import { PreferencesPage } from './pages/PreferencesPage';
 import { AdminPage } from './pages/AdminPage';
+import { PrivacyPage, TermsPage } from './pages/LegalPages';
 
 function Protected({ children }: { children: React.ReactNode }) {
   const { user, loading, profile } = useAuth();
-  if (loading) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-slate-950 text-slate-300">
-        Đang tải DriveWave...
-      </div>
-    );
-  }
+  if (loading) return <LoadingScreen />;
   if (!user) return <Navigate to="/" replace />;
   if (!profile?.onboardingCompleted && !window.location.pathname.startsWith('/onboarding')) {
     return <Navigate to="/onboarding" replace />;
@@ -28,13 +24,7 @@ function Protected({ children }: { children: React.ReactNode }) {
 export default function App() {
   const { user, loading } = useAuth();
 
-  if (loading) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-slate-950 text-slate-300">
-        Đang tải DriveWave...
-      </div>
-    );
-  }
+  if (loading) return <LoadingScreen />;
 
   return (
     <Routes>
@@ -86,6 +76,8 @@ export default function App() {
         }
       />
       <Route path="/admin" element={user ? <AdminPage /> : <Navigate to="/" replace />} />
+      <Route path="/privacy" element={<PrivacyPage />} />
+      <Route path="/terms" element={<TermsPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
